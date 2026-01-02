@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advisor Signup</title>
+  <style>
+      html, body {
+      overscroll-behavior: none;   
+    }
+* {
+  box-sizing: border-box;
+}
+    body {
+      background-color: #004b23;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Poppins, sans-serif;
+    }
+    
+.signup-box {
+  background: #fff;
+  width: 390px;
+  padding: 30px;
+  border-radius: 16px;   /* Slightly smoother */
+  box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+  text-align: center;
+}
+    
+    h2 { color: #286749; margin-bottom: 20px; }
+   input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #bbb;
+  margin-top: 12px;
+  border-radius: 14px;  /* Fix */
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  background-color: #26d94f;
+  padding: 12px;
+  border: none;
+  margin-top: 12px;
+  border-radius: 14px;  /* Fix */
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+    
+    button:hover { background-color: #1aaa3c; }
+    p { margin-top: 15px; }
+    a { color: #286749; text-decoration: none; }
+
+    .show-pass {
+      text-align: left;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="signup-box">
+  <h2>Advisor Signup</h2>
+
+  <!-- FORM ADDED FOR AUTOCOMPLETE OFF -->
+  <form autocomplete="off" onsubmit="return false;">
+
+    <input type="text" id="name" placeholder="Full Name" autocomplete="off" required>
+
+    <input type="email" id="email" placeholder="Email" autocomplete="off" required>
+
+    <input type="password" id="password" placeholder="Password" autocomplete="new-password" required>
+
+    <input type="text" id="department" placeholder="Department" autocomplete="off" required>
+
+  </form>
+
+  <button onclick="signup()">Sign Up</button>
+
+  <p>Already have an account? <a href="user.html?role=advisor">Login</a></p>
+</div>
+
+<script>
+// function togglePassword() {
+//   const pass = document.getElementById("password");
+//   pass.type = pass.type === "password" ? "text" : "password";
+// }
+
+function signup() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const department = document.getElementById("department").value.trim();
+
+  // Strong password validation
+  const strongPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+  if (!strongPass.test(password)) {
+    alert("Password must be at least 8 characters long and include:\n- Uppercase letter\n- Lowercase letter\n- Number\n- Special character (@$!%*?&)");
+    return;
+  }
+
+  const user = { name, email, password, department };
+
+  let users = JSON.parse(localStorage.getItem("advisorData") || "[]");
+  users.push(user);
+  localStorage.setItem("advisorData", JSON.stringify(users));
+
+  alert("Signup Successful!");
+  window.location.href = "user.html?role=advisor";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIET - Smartpass</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+
+      html, body {
+      overscroll-behavior: none;   
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: row;
+      background-color: #fff;
+      overflow-y: auto;
+    }
+
+    .left {
+      flex: 1;
+      background-color: #004b23;
+      color: #f7f7a1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px;
+    }
+
+    .left h1 { font-size: 2rem; color: #ffee00; margin-bottom: 1rem; }
+    .left strong { color: #ffee00; }
+    .left ul { margin-top: 1rem; line-height: 1.8; }
+
+    .right {
+      flex: 1;
+      background-color: #f7df1e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .role-card, .container {
+      background-color: white;
+      color: #333;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      padding: 30px;
+    }
+
+    .role-card img { width: 100px; height: auto; margin-bottom: 20px; }
+    .role-card h2 { color: #095221; margin-bottom: 25px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      background-color: #286749;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover { background-color: #169a72; }
+
+    footer {
+      margin-top: 30px;
+      font-size: 13px;
+      opacity: 0.8;
+      color: #333;
+    }
+
+    /* Common login form styling */
+    h2 { text-align: center; color: #0d9488; margin-bottom: 25px; }
+    label { display: block; margin-top: 10px; margin-bottom: 5px; font-weight: 600; color: #333; }
+    input {
+      width: 100%; padding: 10px; border: 1px solid #ccc;
+      border-radius: 8px; font-size: 15px;
+    }
+
+    button.login-btn {
+      width: 100%; margin-top: 20px; padding: 12px;
+      border: none; background-color: #0d9488; color: #fff;
+      border-radius: 10px; font-size: 16px; cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button.login-btn:hover { background-color: #0f766e; }
+
+    .bottom-text { text-align: center; margin-top: 15px; }
+    a { color: #0d9488; text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .left, .right { width: 100%; height: auto; }
+      .left { padding: 40px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- LEFT SIDE -->
+  <div class="left">
+    <h1>WELCOME TO SMART PASS</h1>
+    <p><strong>The Sri Shakthi Institute of Engineering and Technology Smartpass Digital Management System (Smartpass-DMS)</strong>
+      simplifies and digitalizes campus management processes.
+    </p>
+    <h4 style="margin-top: 20px;">SIET - Smartpass-DMS</h4>
+    <ul>
+      <li>Real-time data access for students, faculty, and administrators.</li>
+      <li>Digital leave and hostel management without paperwork.</li>
+      <li>Feedback and grievance handling system for better communication.</li>
+      <li>Modern, responsive interface for smooth navigation.</li>
+    </ul>
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="right">
+    <!-- MAIN -->
+    <div class="role-card" id="mainCard">
+      <img src="logo.png" alt="SIET Logo">
+      <h2>Welcome to Smartpass</h2>
+      <button class="btn" onclick="showRoles()">User</button>
+      <button class="btn" onclick="showLogin('adminLogin')">Admin</button>
+      <!-- <button class="btn" onclick="alert('Admin Login Coming Soon')">Admin</button> -->
+    </div>
+
+    <!-- ROLE SELECTION -->
+<div class="role-card" id="roleCard" style="display:none;">
+  <img src="logo.png" alt="SIET Logo">
+  <h2>Select Your Role</h2>
+
+  <button class="btn" onclick="showLogin('studentLogin')">Student</button>
+  <button class="btn" onclick="showLogin('parentLogin')">Parent</button>
+  <button class="btn" onclick="showStaffRoles()">Staff</button>
+
+  <button class="btn" style="background:#6c757d;" onclick="backToMain()">← Back</button>
+</div>
+
+<!-- STAFF SUB-ROLES -->
+<div class="role-card" id="staffCard" style="display:none;">
+  <img src="logo.png" alt="SIET Logo">
+  <h2>Select Staff Role</h2>
+
+  <button class="btn" onclick="showLogin('advisorLogin')">Advisor</button>
+  <button class="btn" onclick="showLogin('hodLogin')">HOD</button>
+  <button class="btn" onclick="showLogin('wardenLogin')">Warden</button>
+
+  <button class="btn" style="background:#6c757d;" onclick="showRoles()">← Back</button>
+</div>
+
+
+    <!-- STUDENT LOGIN -->
+    <div class="container" id="studentLogin" style="display:none;">
+      <form id="studentForm">
+        <h2>Student Login</h2>
+        <label>Email</label>
+        <input type="email" id="studentEmail"  autocomplete="off"required>
+        <label>Password</label>
+        <input type="password" id="studentPass"  autocomplete="new-password" required>
+        <button type="submit" class="login-btn">Login</button>
+        Don't have an account? <a href="student.html" onclick="showSignup()">Signup</a>
+
+        <!-- <div class="bottom-text">Don't have an account? <a href="student.html">Signup</a></div> -->
+        <!-- <button type="button" class="btn" style="background:#6c757d;margin-top:15px;" onclick="backToRoles()">← Back</button> -->
+      </form>
+    </div>
+
+    <!-- PARENT LOGIN -->
+    <div class="container" id="parentLogin" style="display:none;">
+      <form id="parentForm">
+        <h2>Parent Login</h2>
+        <label>Email</label>
+        <input type="email" id="parentEmail"  autocomplete="off" required>
+        <label>Password</label>
+        <input type="password" id="parentPass" autocomplete="new-password" required>
+        <button type="submit" class="login-btn">Login</button>
+        Don't have an account? <a href="parent.html" onclick="showSignup()">Signup</a>
+        <!-- <button type="button" class="btn" style="background:#6c757d;margin-top:15px;" onclick="backToRoles()">← Back</button> -->
+      </form>
+    </div>
+
+    <!-- ADVISOR LOGIN -->
+    <div class="container" id="advisorLogin" style="display:none;">
+      <form id="advisorForm">
+        <h2>Advisor Login</h2>
+        <label>Email</label>
+        <input type="email" id="advisorEmail" autocomplete="off" required>
+        <label>Password</label>
+        <input type="password" id="advisorPass"  autocomplete="new-password" required>
+        <button type="submit" class="login-btn">Login</button>
+        Don't have an account? <a href="advisorsignin.html" onclick="showSignup()">Signup</a>
+        <!-- <button type="button" class="btn" style="background:#6c757d;margin-top:15px;" onclick="backToRoles()">← Back</button> -->
+      </form>
+    </div>
+
+    <!-- HOD LOGIN -->
+    <div class="container" id="hodLogin" style="display:none;">
+      <form id="hodForm">
+        <h2>HOD Login</h2>
+        <label>Email</label>
+        <input type="email" id="hodEmail"  autocomplete="off" required>
+        <label>Password</label>
+        <input type="password" id="hodPass" autocomplete="new-password" required>
+        <button type="submit" class="login-btn">Login</button>
+        Don't have an account? <a href="hod.html" onclick="showSignup()">Signup</a> 
+        <!-- <button type="button" class="btn" style="background:#6c757d;margin-top:15px;" onclick="backToRoles()">← Back</button> -->
+      </form>
+    </div>
+
+    <!-- WARDEN LOGIN -->
+    <div class="container" id="wardenLogin" style="display:none;">
+      <form id="wardenForm">
+        <h2>Warden Login</h2>
+        <label>Email</label>
+        <input type="email" id="wardenEmail" autocomplete="off" required>
+        <label>Password</label>
+        <input type="password" id="wardenPass" autocomplete="new-password" required>
+        <button type="submit" class="login-btn">Login</button>
+        Don't have an account? <a href="warden.html" onclick="showSignup()">Signup</a>
+        <!-- <button type="button" class="btn" style="background:#6c757d;margin-top:15px;" onclick="backToRoles()">← Back</button> -->
+      </form>
+    </div>
+    <!-- ADMIN LOGIN -->
+<div class="container" id="adminLogin" style="display:none;">
+  <form id="adminForm">
+    <h2>Admin Login</h2>
+    <label>Email</label>
+    <input type="email" id="adminEmail"  autocomplete="off" required>
+    <label>Password</label>
+    <input type="password" id="adminPass" autocomplete="new-password" required>
+    <button type="submit" class="login-btn">Login</button>
+    <div class="bottom-text">Only Authorized Personnel</div>
+  </form>
+</div>
+
+
+    <footer>© 2025 Smartpass | All Rights Reserved</footer>
+  </div>
+
+  <script>
+    // PAGE NAVIGATION
+    function showRoles() {
+      hideAll();
+      document.getElementById('roleCard').style.display = 'block';
+    }
+
+  function showStaffRoles() {
+  hideAll();
+  document.getElementById("staffCard").style.display = "block";
+  }
+
+    function backToMain() {
+      hideAll();
+      document.getElementById('mainCard').style.display = 'block';
+    }
+
+    function backToRoles() {
+      hideAll();
+      document.getElementById('roleCard').style.display = 'block';
+    }
+
+function showLogin(id) {
+  hideAll();
+  document.getElementById(id).style.display = 'block';
+  localStorage.setItem("currentPage", id);  // ⭐ VERY IMPORTANT
+}
+
+
+    function hideAll() {
+      const sections = document.querySelectorAll('.role-card, .container');
+      sections.forEach(s => s.style.display = 'none');
+    }
+
+  // Student Login
+document.getElementById("studentForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = studentEmail.value.trim().toLowerCase();
+  const password = studentPass.value.trim();
+
+  const users = JSON.parse(localStorage.getItem("studentData") || "[]");
+  const found = users.find(u => u.email === email && u.password === password);
+
+  if (found) {
+    localStorage.setItem("loggedInUser", JSON.stringify(found));
+    window.location.href = "new.html?role=student";
+  } else alert("Invalid Email or Password");
+});
+
+// Parent Login
+document.getElementById("parentForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = parentEmail.value.trim().toLowerCase();
+  const password = parentPass.value.trim();
+
+  const users = JSON.parse(localStorage.getItem("parentData") || "[]");
+  const found = users.find(u => u.email === email && u.password === password);
+
+  if (found) {
+    localStorage.setItem("loggedInUser", JSON.stringify(found));
+    window.location.href ="parentdash.html?role=parent";
+  } else alert("Invalid Email or Password");
+});
+
+// Advisor Login (connect to advisorsignin signup page data)
+document.getElementById("advisorForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = advisorEmail.value.trim().toLowerCase();
+  const password = advisorPass.value.trim();
+
+  const users = JSON.parse(localStorage.getItem("advisorData") || "[]");
+  const found = users.find(u => u.email === email && u.password === password);
+
+  if (found) {
+    localStorage.setItem("loggedInUser", JSON.stringify(found));
+    window.location.href = "advisor.html?role=advisor";
+  } else alert("Invalid Email or Password");
+});
+
+// HOD Login
+document.getElementById("hodForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = hodEmail.value.trim().toLowerCase();
+  const password = hodPass.value.trim();
+
+  const users = JSON.parse(localStorage.getItem("hodData") || "[]");
+  const found = users.find(u => u.email === email && u.password === password);
+
+  if (found) {
+    localStorage.setItem("loggedInUser", JSON.stringify(found));
+    window.location.href = "hoddhash.html?role=hod";
+  } else alert("Invalid Email or Password");
+});
+
+// Warden Login
+document.getElementById("wardenForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = wardenEmail.value.trim().toLowerCase();
+  const password = wardenPass.value.trim();
+
+  const users = JSON.parse(localStorage.getItem("wardenData") || "[]");
+  const found = users.find(u => u.email === email && u.password === password);
+
+  if (found) {
+    localStorage.setItem("loggedInUser", JSON.stringify(found));
+    window.location.href = "wardendash.html?role=warden";
+  } else alert("Invalid Email or Password");
+});
+
+document.getElementById("adminForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPass").value.trim();
+
+  // **Default Admin Credentials (you can change these)**
+  if (email === "admin@srishakthi.ac.in" && password === "Admin@1211") {
+    alert("Admin Login Successful!");
+    window.location.href = "admin.html?role=admin"; // Admin Dashboard Page
+  } else {
+    alert("Invalid Admin Email or Password!");
+  }
+});
+
+window.onload = function () {
+  let page = localStorage.getItem("currentPage");
+
+  if (page) {
+    hideAll();
+    document.getElementById(page).style.display = "block";
+  }
+};
+
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warden Signup</title>
+  <style>
+      html, body {
+      overscroll-behavior: none;   /* no rubber band */
+    }
+* {
+  box-sizing: border-box;
+}
+
+    body {
+      background-color: #004b23;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Poppins, sans-serif;
+    }
+    .signup-box {
+      background: #fff;
+      width: 350px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    h2 { color: #286749; margin-bottom: 20px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      background-color: #26d94f;
+      padding: 12px;
+      border: none;
+      margin-top: 18px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #1aaa3c; }
+    p { margin-top: 15px; }
+    a { color: #286749; text-decoration: none; }
+    .show-pass {
+      text-align: left;
+      margin-top: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="signup-box">
+  <h2>Warden Signup</h2>
+
+  <input type="text" id="name" placeholder="Full Name" required>
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <input type="text" id="hostel" placeholder="Hostel Name" required>
+
+  <button onclick="signup()">Sign Up</button>
+
+  <p>Already have an account? <a href="user.html?role=warden">Login</a></p>
+</div>
+
+<script>
+// function togglePassword() {
+//   const pass = document.getElementById("password");
+//   pass.type = pass.type === "password" ? "text" : "password";
+// }
+
+function signup() {
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.trim().toLowerCase();
+  let password = document.getElementById("password").value;
+  let hostel = document.getElementById("hostel").value.trim();
+
+  // Strong password validation
+  const strongPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+  if (!strongPassword.test(password)) {
+    alert("Password must be at least 8 characters and include:\n- 1 uppercase letter\n- 1 lowercase letter\n- 1 number\n- 1 special character (!@#$%^&*)");
+    return;
+  }
+
+  if (!name || !email || !password || !hostel) {
+    alert("All fields are required!");
+    return;
+  }
+
+  // Load existing users
+  let users = JSON.parse(localStorage.getItem("wardenData") || "[]");
+
+  // Check duplicate email
+  if (users.find(u => u.email === email)) {
+    alert("This email is already registered. Please login or use another email.");
+    return;
+  }
+
+  // Save new user
+  let user = { name, email, password, hostel };
+  users.push(user);
+  localStorage.setItem("wardenData", JSON.stringify(users));
+
+  alert("Signup Successful!");
+  window.location.href = "user.html?role=warden"; // Redirect to login
+}
+</script>
+
+</body>
+</html>

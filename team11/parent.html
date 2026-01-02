@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Signup</title>
+  <style>
+      html, body {
+      overscroll-behavior: none;   /* no rubber band */
+    }
+* {
+  box-sizing: border-box;
+}
+
+    body {
+      background-color: #004b23;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Poppins, sans-serif;
+    }
+    .signup-box {
+      background: #fff;
+      width: 390px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    h2 { color: #286749; margin-bottom: 20px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      background-color: #26d94f;
+      padding: 12px;
+      border: none;
+      margin-top: 18px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #1aaa3c; }
+    p { margin-top: 15px; }
+    a { color: #286749; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="signup-box">
+  <h2>Parent Signup</h2>
+
+  <!-- FORM ADDED FOR AUTOCOMPLETE OFF -->
+  <form autocomplete="off" onsubmit="return false;">
+
+    <input type="text" id="name" placeholder="Full Name" autocomplete="off" required>
+
+    <input type="email" id="email" placeholder="Email" autocomplete="off" required>
+
+    <input type="password" id="password" placeholder="Password" autocomplete="new-password" required>
+
+    <input type="text" id="studentRoll" placeholder="Student Roll Number" autocomplete="off" required>
+
+  </form>
+
+  <button onclick="signup()">Sign Up</button>
+
+  <!-- IMPORTANT CHANGE -->
+  <p>Already have an account? <a href="user.html?role=parent">Login</a></p>
+</div>
+
+<script>
+function signup() {
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.toLowerCase().trim();
+  let password = document.getElementById("password").value;
+  let studentRoll = document.getElementById("studentRoll").value.trim();
+
+  // Strong password regex
+  const strongPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+
+  if (!name || !email || !password || !studentRoll) {
+    alert("All fields are required!");
+    return;
+  }
+
+  if (!strongPassword.test(password)) {
+    alert("Password must be at least 8 characters long and include:\n- 1 uppercase letter\n- 1 lowercase letter\n- 1 number\n- 1 special character");
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem("parentData") || "[]");
+
+  // Check for duplicate email
+  if (users.find(u => u.email === email)) {
+    alert("This email is already registered. Please login or use another email.");
+    return;
+  }
+
+  let user = { name, email, password, studentRoll };
+  users.push(user);
+  localStorage.setItem("parentData", JSON.stringify(users));
+
+  alert("Signup Successful!");
+  window.location.href = "user.html?role=parent";  // Auto go to parent login
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Leave Requests</title>
+  <style>
+    html, body { overscroll-behavior: none; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #1b5229, #1c5e2a);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+   .container {
+  background: #fff;
+  width: 95%;
+  max-width: 480px;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-sizing: border-box;
+
+  /* PDF la middle la cut aagatha nu */
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+    h2 {
+      text-align: center;
+      color: #004b23;
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+    }
+    .card {
+  background: #f9fafb;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+
+  /* PDF la middle la cut aagatha nu */
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+    .status {
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+    /* NOTE: status values are lowercase in JS, so use lowercase classes */
+    .pending { color: #eab308; }
+    .approved { color: #16a34a; }
+    .rejected { color: #dc2626; }
+
+    .btn {
+      display: block;
+      text-align: center;
+      background: #004b23;
+      color: white;
+      text-decoration: none;
+      padding: 10px;
+      margin-top: 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn:hover { background: #003916; }
+
+    .qr-wrapper {
+      text-align: center;
+      margin-top: 10px;
+    }
+    .qr-canvas {
+      max-width: 100%;
+      height: auto;
+    }
+    .no-req {
+      text-align: center;
+      color: #555;
+      font-size: 0.95rem;
+      margin-top: 10px;
+    }
+
+    /* ---------- Responsive tweaks ---------- */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+        align-items: stretch;
+      }
+      .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px;
+        border-radius: 10px;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+      .card {
+        font-size: 0.85rem;
+      }
+      .btn {
+        font-size: 0.9rem;
+        padding: 9px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      body {
+        align-items: center;
+      }
+      .container {
+        max-width: 550px;
+      }
+    }
+  </style>
+</head>
+
+<!-- QR Code library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<!-- PDF generator -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<body>
+<div class="container">
+  <h2>My Leave Requests</h2>
+  <div id="requestsList"></div>
+
+  <a class="btn" onclick="sendMyReqPage()">Send this page to Mail</a>
+</div>
+
+<script>
+const student = JSON.parse(localStorage.getItem("loggedInUser"));
+const list = document.getElementById("requestsList");
+
+if (!student) {
+  list.innerHTML = "<p style='color:red;text-align:center;'>Please login again.</p>";
+  setTimeout(() => window.location.href = "stulogin.html", 2000);
+} else {
+  loadRequests();
+}
+
+
+// Helper: flexible date parse
+// supports:
+//  - YYYY-MM-DD, YYYY-MM-DDTHH:mm
+//  - DD/MM/YYYY
+//  - DD/MM/YYYY, HH:MM:SS am/pm
+function parseFlexibleDate(value) {
+  if (!value) return null;
+  value = value.toString().trim();
+
+  // 1) Try normal JS parse first (ISO etc.)
+  let d = new Date(value);
+  if (!isNaN(d.getTime())) return d;
+
+  // 2) Format: 14/11/2025, 8:13:00 am
+  let m = value.match(
+    /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:,\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$/i
+  );
+  if (m) {
+    let day = parseInt(m[1], 10);
+    let month = parseInt(m[2], 10) - 1; // 0-based
+    let year = parseInt(m[3], 10);
+    let hour = m[4] ? parseInt(m[4], 10) : 0;
+    let minute = m[5] ? parseInt(m[5], 10) : 0;
+    let second = m[6] ? parseInt(m[6], 10) : 0;
+    const ampm = m[7] ? m[7].toLowerCase() : null;
+
+    if (ampm === 'pm' && hour < 12) hour += 12;
+    if (ampm === 'am' && hour === 12) hour = 0;
+
+    d = new Date(year, month, day, hour, minute, second);
+    if (!isNaN(d.getTime())) return d;
+  }
+
+  // 3) Simple DD/MM/YYYY fallback
+  m = value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (m) {
+    let day = parseInt(m[1], 10);
+    let month = parseInt(m[2], 10) - 1;
+    let year = parseInt(m[3], 10);
+    d = new Date(year, month, day);
+    if (!isNaN(d.getTime())) return d;
+  }
+
+  // nothing worked
+  return null;
+}
+
+function isQRExpired(req) {
+  const end = parseFlexibleDate(req.toDate);
+
+  // parse aagala na kooda safe side la expired-nu treat pannrom
+  if (!end) return true;
+
+  const now = new Date();
+  return now > end;
+}
+
+
+
+
+// ✅ NEW: QR already used/validated ah check pannuradhu
+function isQRUsed(req) {
+  return req.qrValidated === true || req.qrUsed === true;
+}
+
+function loadRequests() {
+  let all = JSON.parse(localStorage.getItem("sp_requests_v3") || "[]");
+  let updated = false;
+
+  // 1. Clean expired OR used QR codes from ALL requests (localStorage side)
+  all = all.map(r => {
+    if (r.qrCodeData && (isQRExpired(r) || isQRUsed(r))) {
+      updated = true;
+      return {
+        ...r,
+        qrCodeData: null,   // QR completely removed
+        qrCreatedAt: null,  // optional
+        qrExpired: false
+      };
+    }
+    return r;
+  });
+
+  if (updated) {
+    localStorage.setItem("sp_requests_v3", JSON.stringify(all));
+  }
+
+   // 2. Filter only current student's *valid QR* requests
+  const my = all.filter(r =>
+    r.studentEmail === student.email &&
+    r.qrCodeData // QR data irundhaa dhaan show pannu
+  );
+
+  if (my.length === 0) {
+    list.innerHTML = "<p class='no-req'>No active requests found.</p>";
+    return;
+  }
+
+  // 3. Render cards
+list.innerHTML = my.map(req => {
+  const qrActive = req.status === 'approved' && req.qrCodeData;
+
+  const qrSection = qrActive ? `
+    <div class="qr-wrapper">
+      <canvas class="qr-canvas" id="qr-${req.id}"></canvas>
+      <p style="font-size:12px;color:gray;margin-top:4px;">Scan this QR at the gate</p>
+    </div>
+  ` : '';
+
+  return `
+    <div class="card">
+      <strong>${req.leaveType}</strong><br>
+      <small>Submitted: ${req.requestedAt || 'N/A'}</small>
+      <p>
+        <b>OUT-TIME:</b> ${req.fromDate}<br>
+        <b>IN-TIME:</b> ${req.toDate}
+      </p>
+      <p><b>Reason:</b> ${req.reason}</p>
+      ${qrSection}
+    </div>
+  `;
+}).join("");
+
+
+  // 4. Generate QR canvas for only active QR codes
+  my.forEach(req => {
+    if (req.status === 'approved' && req.qrCodeData) {
+      const canvas = document.getElementById(`qr-${req.id}`);
+      if (canvas) {
+        QRCode.toCanvas(canvas, req.qrCodeData, err => {
+          if (err) console.error(err);
+        });
+      }
+    }
+  });
+}
+
+async function sendMyReqPage() {
+  // Body illa, white box (container) mattum PDF aagum
+  const element = document.querySelector('.container');
+
+  const opt = {
+    margin:       10,  // mm
+    filename:     'myreq.pdf',
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2, scrollY: 0 },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+
+  const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+
+  let formData = new FormData();
+  formData.append("pdf", pdfBlob, "myreq.pdf");
+  formData.append("email", student.email);
+
+  const res = await fetch("http://localhost:5000/api/send-myreq-mail", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+
+  if (data.success) alert("Mail Sent Successfully!");
+  else alert("Failed to send mail: " + data.error);
+}
+
+</script>
+
+
+</body>
+</html>

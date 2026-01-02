@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Signup – Smart Outpass System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    html, body {
+      overscroll-behavior: none;   /* no rubber band */
+    }
+* {
+  box-sizing: border-box;
+}
+
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(100deg, #215429, #215320);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  .container {
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    text-align: center;
+  }
+  h2 { margin-bottom: 15px; color:#333; }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+  }
+  button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #3498db;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.9; }
+  .error { color: red; font-size: 13px; margin-top: 4px; }
+  .profile-pic {
+    width: 100px; height: 100px;
+    border-radius: 50%; object-fit: cover;
+    margin-bottom: 10px;
+    cursor: pointer;
+    border: 2px solid #3498db;
+  }
+  p { font-size: 14px; }
+  a { color: #3498db; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Student Signup</h2>
+
+  <label for="photoUpload">
+    <img id="preview" src="https://via.placeholder.com/100" class="profile-pic">
+  </label>
+  <input type="file" id="photoUpload" accept="image/*" style="display:none;">
+
+  <input type="text" id="name" placeholder="Full Name" />
+  <input type="text" id="roll" placeholder="Roll Number" />
+  <input type="text" id="dept" placeholder="Department" />
+
+  <select id="year">
+      <option value="">Select Year</option>
+      <option>1st Year</option>
+      <option>2nd Year</option>
+      <option>3rd Year</option>
+      <option>4th Year</option>
+  </select>
+
+ <input type="text" id="hostel" placeholder="Hostel / Room No" autocomplete="off" />
+  <input type="email" id="email" placeholder="College Email" autocomplete="off" />
+  <input type="password" id="password" placeholder="Strong Password" autocomplete="new-password" />
+  <div class="error" id="msg"></div>
+  <button onclick="signup()">Create Account</button>
+
+  <p>Already have an account? <a href="user.html?role=student">Login</a></p>
+</div>
+
+<script>
+const ALLOWED_DOMAIN = '@srishakthi.ac.in';
+let profileData = "";
+
+// 📌 Photo Upload + Auto Compression
+document.getElementById("photoUpload").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.src = ev.target.result;
+
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+
+            const maxWidth = 300;
+            const scale = maxWidth / img.width;
+
+            canvas.width = maxWidth;
+            canvas.height = img.height * scale;
+
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            profileData = canvas.toDataURL("image/jpeg", 0.7);
+            document.getElementById("preview").src = profileData;
+        };
+    };
+    reader.readAsDataURL(file);
+});
+
+function getUsers() {
+  let data = localStorage.getItem("studentData");
+
+  // If data is null, empty, or not a valid array → reset it
+  if (!data || data === "" || data === "{}") {
+    localStorage.setItem("studentData", "[]");
+    return [];
+  }
+
+  try {
+    let users = JSON.parse(data);
+    if (!Array.isArray(users)) throw "not array";
+    return users;
+  } catch {
+    localStorage.setItem("studentData", "[]");
+    return [];
+  }
+}
+
+
+function saveUsers(users) {
+  localStorage.setItem("studentData", JSON.stringify(users));
+}
+
+// SIGNUP FUNCTION
+function signup() {
+ const name = document.getElementById("name").value.trim();
+  const roll = document.getElementById("roll").value.trim();
+  const dept = document.getElementById("dept").value.trim();
+  const year = document.getElementById("year").value.trim();
+  const hostel = document.getElementById("hostel").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value.trim();
+  const msg = document.getElementById("msg");
+
+  msg.style.color = "red";
+
+  if (!profileData) return msg.textContent = "Please upload your profile photo.";
+  if (!name) return msg.textContent = "Enter your full name.";
+  if (!roll) return msg.textContent = "Enter roll number.";
+  if (!dept) return msg.textContent = "Enter department.";
+  if (!year) return msg.textContent = "Select your year.";
+  if (!hostel) return msg.textContent = "Enter hostel/room.";
+  if (!email) return msg.textContent = "Enter your email.";
+  if (!password) return msg.textContent = "Enter password.";
+
+  if (!email.endsWith(ALLOWED_DOMAIN))
+    return msg.textContent = "Use official college email (@srishakthi.ac.in).";
+
+  if (password.length < 8)
+    return msg.textContent = "Password must be at least 8 characters.";
+
+  let users = getUsers();
+
+  if (users.some(u => u.email === email)) {
+    return msg.textContent = "Email already registered.";
+  }
+
+  users.push({
+    role: "student",
+    name, roll, dept, year, hostel, email, password,
+    photo: profileData
+  });
+
+  saveUsers(users);
+
+  msg.style.color = "green";
+  msg.textContent = "Account created! Redirecting...";
+
+  setTimeout(() => {
+    window.location.href = "user.html?role=student";
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
